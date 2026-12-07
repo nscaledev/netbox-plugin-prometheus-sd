@@ -194,23 +194,26 @@ def extract_rack_u_poistion(obj, labels: LabelDict):
         labels["rack_u_position"] = str(obj.position)
 
 
-def extract_full_location(obj, labels: LabelDict):
+def extract_full_location(obj, labels: LabelDict, location_path_map=None):
     """
     Extracts the full location of a given object, including site, location, ancestors, and rack (if present).
 
     Args:
         obj: The object from which to extract the location.
         labels: A dictionary of labels, into which the full location will be stored.
+        location_path_map: Optional precomputed dict mapping location_id -> 'ancestor/.../location/'.
 
     Returns:
         None
     """
-    string = ""
-    string += f"{obj.site.name}/"
-    ancestors = obj.location.get_ancestors()
-    for ancestor in ancestors:
-        string += f"{str(ancestor)}/"
-    string += f"{obj.location.name}/"
+    string = f"{obj.site.name}/"
+    if location_path_map is not None and obj.location_id in location_path_map:
+        string += location_path_map[obj.location_id]
+    else:
+        ancestors = obj.location.get_ancestors()
+        for ancestor in ancestors:
+            string += f"{str(ancestor)}/"
+        string += f"{obj.location.name}/"
     if obj.rack is not None:
         string += obj.rack.name
 
