@@ -181,7 +181,10 @@ class PrometheusServiceSerializer(serializers.ModelSerializer):
         return [obj.name]
 
     def get_labels(self, obj):
-        labels = LabelDict({"id": str(obj.id), "name": obj.name, "display": str(obj)})
+        display = str(obj)
+        if getattr(obj, "port_mappings", None):
+            display = f"{obj.name} ({obj.port_mappings_list})"
+        labels = LabelDict({"id": str(obj.id), "name": obj.name, "display": display})
 
         utils.extract_service_ips(obj, labels)
         utils.extract_service_ports(obj, labels)

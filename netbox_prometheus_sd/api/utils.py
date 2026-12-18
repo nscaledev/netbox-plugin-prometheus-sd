@@ -184,6 +184,13 @@ def extract_service_ips(obj, labels: LabelDict):
 
 
 def extract_service_ports(obj, labels: LabelDict):
+    mappings = getattr(obj, "port_mappings", None)
+    if mappings:
+        labels["port_mappings"] = ",".join(mappings)
+        labels["ports"] = ",".join(
+            dict.fromkeys(mapping.rsplit("/", 1)[-1] for mapping in mappings)
+        )
+        return
     if hasattr(obj, "ports") and obj.ports is not None and len(obj.ports):
         labels["ports"] = ",".join([str(port) for port in obj.ports])
 

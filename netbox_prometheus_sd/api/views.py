@@ -46,9 +46,13 @@ from .serializers import (
 
 
 class ServiceViewSet(NetboxPrometheusSDModelViewSet):
+    parent_relations = (
+        ("parent",)
+        if hasattr(Service, "port_mappings")
+        else ("device", "virtual_machine")
+    )
     queryset = Service.objects.prefetch_related(
-        "device",
-        "virtual_machine",
+        *parent_relations,
         "ipaddresses",
         "tags",
     )

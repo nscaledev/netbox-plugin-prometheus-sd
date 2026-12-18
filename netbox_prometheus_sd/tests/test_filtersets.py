@@ -3,7 +3,10 @@ from django.test import TestCase
 from dcim.models import Device
 from ipam.models import Service
 from tenancy.models import Tenant
-from utilities.testing import ChangeLoggedFilterSetTests
+try:
+    from utilities.testing import ChangeLoggedFilterSetTests
+except ImportError:
+    from utilities.testing import ChangeLoggedFilterSetTestMixin as ChangeLoggedFilterSetTests
 
 from . import utils
 from ..filtersets import ServiceFilterSet, DeviceFilterSet

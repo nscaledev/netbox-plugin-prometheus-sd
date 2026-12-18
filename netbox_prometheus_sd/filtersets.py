@@ -40,7 +40,25 @@ class ServiceFilterSet(NetboxServiceFilterSet):
 
     # fix to make the test_missing_filters pass
     # see: https://github.com/netbox-community/netbox/blob/master/netbox/utilities/testing/filtersets.py#L98
-    ports = NumericArrayFilter(field_name="ports", lookup_expr="contains")
+    if any(
+        field.name == "ports"
+        for field in NetboxServiceFilterSet.Meta.model._meta.fields
+    ):
+        ports = NumericArrayFilter(field_name="ports", lookup_expr="contains")
+    else:
+        ports = NumericArrayFilter(method="filter_by_ports")
+
+    def filter_by_ports(self, queryset, name, value):
+        from ipam.models.services import SERVICE_PROTOCOL_LABELS
+
+        # Preserve the existing single numeric-port filter, matching any protocol.
+        # A method filter receives the cleaned integer before NumericArrayFilter
+        # wraps values for the legacy ArrayField lookup.
+        return queryset.filter(
+            port_mappings__overlap=[
+                f"{protocol}/{value}" for protocol in SERVICE_PROTOCOL_LABELS
+            ]
+        )
 
     def filter_by_cluster_tenant_id(self, queryset, name, value):
         return queryset.filter(

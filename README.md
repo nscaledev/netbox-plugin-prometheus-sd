@@ -144,3 +144,16 @@ Conventional Commits provide a standardized way of writing commit messages to co
 about the changes made. Each commit message follows a defined format that includes a type,
 an optional scope, and a message. The types typically include features, fixes, documentation, and more.
 By adhering to this convention, we ensure clear and automated versioning, release notes, and changelog generation.
+
+### NetBox 4.7 service compatibility
+
+On NetBox 4.7, service discovery prefetches the generic Service parent and
+accepts the legacy numeric `ports` filter without querying the removed column.
+The requested numeric port may exist on any protocol. Tenant filters continue
+to scope Device and
+VirtualMachine parents.
+
+The existing ports and service display labels remain available. A new
+`__meta_netbox_port_mappings` label preserves the protocol/port pairs; the ports
+label contains unique numeric ports in stored order. This change does not
+introduce streaming or alter the unaffiliated device/VM discovery output.
